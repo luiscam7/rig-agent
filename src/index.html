@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rig Agent - AI Desktop Assistant</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Settings Panel -->
+      <div id="settings-panel" class="settings-panel">
+        <div class="settings-header">
+          <h2>Settings</h2>
+          <button id="close-settings" class="icon-btn">✕</button>
+        </div>
+        
+        <div class="settings-content">
+          <div class="form-group">
+            <label for="api-key">HuggingFace API Token:</label>
+            <input
+              type="password"
+              id="api-key"
+              placeholder="hf_..."
+              autocomplete="off"
+            />
+            <small>Get your token from <a href="https://huggingface.co/settings/tokens" target="_blank">huggingface.co/settings/tokens</a></small>
+          </div>
+
+          <div class="form-group">
+            <label for="model-select">Model:</label>
+            <select id="model-select">
+              <option value="mistralai/Mistral-7B-Instruct-v0.3">Mistral 7B Instruct</option>
+              <option value="meta-llama/Meta-Llama-3-8B-Instruct">Llama 3 8B Instruct</option>
+              <option value="microsoft/Phi-4">Phi-4</option>
+              <option value="google/gemma-2-9b-it">Gemma 2 9B</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="persona-select">Persona:</label>
+            <select id="persona-select">
+              <option value="helpful">Helpful Assistant</option>
+              <option value="creative">Creative Writer</option>
+              <option value="technical">Technical Expert</option>
+              <option value="friendly">Friendly Chatbot</option>
+              <option value="custom">Custom...</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="custom-persona-group" style="display: none;">
+            <label for="custom-persona">Custom Persona:</label>
+            <textarea
+              id="custom-persona"
+              rows="4"
+              placeholder="Enter custom system prompt..."
+            ></textarea>
+          </div>
+
+          <button id="save-settings" class="btn-primary">Save & Initialize</button>
+        </div>
+      </div>
+
+      <!-- Main Chat Interface -->
+      <div class="container">
+        <header>
+          <h1>🦀 Rig Agent</h1>
+          <div class="header-actions">
+            <button id="clear-btn" class="icon-btn" title="Clear chat">🗑️</button>
+            <button id="settings-btn" class="icon-btn" title="Settings">⚙️</button>
+          </div>
+        </header>
+
+        <div id="status-bar" class="status-bar">
+          <span id="status-text">⚠️ Not initialized - Click settings to configure</span>
+        </div>
+
+        <div id="chat-container" class="chat-container">
+          <div id="messages" class="messages"></div>
+          <div id="thinking-indicator" class="thinking-indicator" style="display: none;">
+            <div class="thinking-dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <span>Agent is thinking...</span>
+          </div>
+        </div>
+
+        <div class="input-container">
+          <textarea
+            id="message-input"
+            placeholder="Type your message... (Shift+Enter for new line)"
+            rows="1"
+          ></textarea>
+          <button id="send-btn" class="btn-primary">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
