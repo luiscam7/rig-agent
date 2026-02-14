@@ -156,18 +156,122 @@ function addMessageToUI(role: string, content: string) {
 
   const headerDiv = document.createElement("div");
   headerDiv.className = "message-header";
-  headerDiv.textContent = role === "user" ? "You" : "🤖 Agent";
+
+  const nameSpan = document.createElement("span");
+  nameSpan.textContent = role === "user" ? "You" : "🤖 Agent";
+  headerDiv.appendChild(nameSpan);
+
+  const timestampSpan = document.createElement("span");
+  timestampSpan.className = "message-timestamp";
+  timestampSpan.textContent = formatTimestamp(new Date());
+  headerDiv.appendChild(timestampSpan);
 
   const contentDiv = document.createElement("div");
   contentDiv.className = "message-content";
-  contentDiv.textContent = content;
+
+  // For agent messages, render markdown; for user messages, use plain text
+  if (role === "agent") {
+    contentDiv.innerHTML = renderMarkdown(content);
+  } else {
+    contentDiv.textContent = content;
+  }
+
+  // Add copy button
+  const copyBtn = document.createElement("button");
+  copyBtn.className = "copy-btn";
+  copyBtn.innerHTML = "📋 Copy";
+  copyBtn.onclick = () => copyToClipboard(content, copyBtn);
 
   messageDiv.appendChild(headerDiv);
   messageDiv.appendChild(contentDiv);
+  messageDiv.appendChild(copyBtn);
   messagesContainer.appendChild(messageDiv);
 
-  // Scroll to bottom
-  messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  // Scroll to bottom with smooth animation
+  setTimeout(() => {
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }, 10);
+}
+
+function formatTimestamp(date: Date): string {
+  const hours = date.getHours().toString().padStart(2, '0');
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
+function renderMarkdown(text: string): string {
+  let html = text;
+
+  // Code blocks (triple backticks)
+  html = html.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
+    return `<pre><code>${escapeHtml(code.trim())}</code></pre>`;
+  });
+
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  // Bold
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
+
+  // Italic
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  html = html.replace(/_(.+?)_/g, '<em>$1</em>');
+
+  // Links
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+
+  // Headers
+  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+
+  // Blockquotes
+  html = html.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>');
+
+  // Unordered lists
+  html = html.replace(/^\* (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+
+  // Ordered lists
+  html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+
+  // Paragraphs
+  html = html.split('\n\n').map(para => {
+    if (para.trim() && !para.startsWith('<')) {
+      return `<p>${para}</p>`;
+    }
+    return para;
+  }).join('\n');
+
+  return html;
+}
+
+function escapeHtml(text: string): string {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+async function copyToClipboard(text: string, button: HTMLButtonElement) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const originalText = button.innerHTML;
+    button.innerHTML = "✓ Copied!";
+    button.classList.add("copied");
+
+    setTimeout(() => {
+      button.innerHTML = originalText;
+      button.classList.remove("copied");
+    }, 2000);
+  } catch (err) {
+    console.error('Failed to copy:', err);
+    button.innerHTML = "✗ Failed";
+    setTimeout(() => {
+      button.innerHTML = "📋 Copy";
+    }, 2000);
+  }
 }
 
 async function clearChat() {
